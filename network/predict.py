@@ -337,7 +337,7 @@ class Predictor():
                 best_pae = pae.clone()
 
             prob_s = list()
-            for logit in logit_s:
+            for logit in best_logit:
                 prob = self.active_fn(logit.float()) # distogram
                 prob = prob.reshape(-1, L, L) #.permute(1,2,0).cpu().numpy()
                 prob_s.append(prob)
@@ -346,7 +346,7 @@ class Predictor():
 
         for prob in prob_s:
             prob += 1e-8
-            prob = prob / torch.sum(prob, dim=0)[None]
+            prob /= torch.sum(prob, dim=0)[None]
         util.writepdb(out_prefix+".pdb", best_xyz[0], seq[0, -1], L_s, bfacts=100*best_lddt[0].float())
         prob_s = [prob.permute(1,2,0).detach().cpu().numpy().astype(np.float16) for prob in prob_s]
         np.savez_compressed("%s.npz"%(out_prefix), 
